@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMEVERSE | Enter the World of Unlimited Gaming!</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+<style>
+/* ===== THEME ===== */
+:root{--bg:#090617;--card:#151030;--purple:#9d4edd;--blue:#3a86ff;--pink:#ff2e93;--cyan:#00f5d4;--text:#f4f1ff;--muted:#a9a2c9;
+--grad:linear-gradient(135deg,var(--pink),var(--purple),var(--blue))}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Poppins,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3,.logo{font-family:Orbitron,sans-serif;line-height:1.2}
+section{padding:70px 5%}
+.title{text-align:center;font-size:clamp(1.5rem,4vw,2.3rem);margin-bottom:8px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin-bottom:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:40px;font-weight:600;transition:.3s}
+.primary{background:var(--grad);box-shadow:0 0 18px #ff2e9366}
+.outline{border:2px solid var(--cyan);color:var(--cyan)}
+.btn:hover{transform:translateY(-3px);box-shadow:0 0 26px var(--cyan)}
+
+/* ===== NAVBAR ===== */
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;padding:14px 4%;background:#090617e6;backdrop-filter:blur(12px);border-bottom:1px solid #9d4edd55}
+.logo{font-size:1.25rem;font-weight:900;white-space:nowrap}
+.logo i{color:var(--cyan);filter:drop-shadow(0 0 8px var(--cyan));margin-right:6px}
+.logo span{color:var(--pink)}
+nav{display:flex;gap:16px;font-size:.9rem;white-space:nowrap}
+nav a:hover{color:var(--cyan);text-shadow:0 0 10px var(--cyan)}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid #3a86ff66;border-radius:30px;padding:8px 14px}
+.search input{width:100%;min-width:0;background:none;border:0;outline:0}
+.icon{position:relative;font-size:1.2rem}
+.badge{position:absolute;top:-8px;right:-10px;background:var(--pink);border-radius:20px;font-size:.65rem;min-width:18px;padding:0 4px;font-weight:600}
+#menu{display:none;font-size:1.3rem}
+
+/* ===== HERO ===== */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:30px;min-height:82vh;background:radial-gradient(circle at 15% 30%,#9d4edd55,transparent 45%),radial-gradient(circle at 85% 70%,#00f5d433,transparent 45%),radial-gradient(circle at 70% 10%,#ff2e9344,transparent 40%)}
+.hero h1{font-size:clamp(2rem,5.2vw,4rem);font-weight:900;text-shadow:0 0 30px #9d4eddaa}
+.hero p{font-size:1.15rem;color:var(--muted);margin:16px 0 28px}
+.tag{color:var(--cyan);font-weight:600;letter-spacing:1px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-art{width:min(430px,100%);aspect-ratio:1;margin:auto;border-radius:50%;padding:6px;background:var(--grad);box-shadow:0 0 70px #9d4edd;animation:float 4s ease-in-out infinite}
+.hero-art img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+@keyframes float{50%{transform:translateY(-18px)}}
+
+/* ===== GAME CARDS ===== */
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+select,.field{background:var(--card);border:1px solid #9d4edd88;border-radius:14px;padding:10px 16px}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid #9d4edd44;border-radius:20px;overflow:hidden;transition:.35s}
+.card:hover{transform:translateY(-8px);border-color:var(--cyan);box-shadow:0 0 30px #00f5d455}
+.cover{position:relative;aspect-ratio:16/10;overflow:hidden}
+.cover img,.tile img,.art img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.card:hover .cover img,.tile:hover img,.art:hover img{transform:scale(1.12)}
+.off{position:absolute;top:12px;left:12px;background:var(--pink);padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.heart{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:#090617cc}
+.heart.on{color:var(--pink)}
+.info{display:flex;flex-direction:column;flex:1;padding:16px;gap:6px}
+.info h3{font-size:1rem}
+.cat{color:var(--cyan);font-size:.75rem;font-weight:600;text-transform:uppercase}
+.info p{font-size:.85rem;color:var(--muted);flex:1}
+.stars{color:#ffd60a;font-size:.8rem}
+.price b{font-size:1.3rem;color:var(--cyan);margin-right:8px}
+.price s{color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .btn{padding:9px 6px;font-size:.8rem}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted)}
+
+/* ===== CATEGORIES ===== */
+.cats{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.tile{position:relative;height:160px;border-radius:20px;overflow:hidden;text-align:left;border:1px solid #3a86ff55}
+.tile span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;background:linear-gradient(transparent,#090617ee);font-weight:600}
+.tile i{font-size:1.6rem;color:var(--cyan);margin-bottom:6px}
+.tile:hover{box-shadow:0 0 25px var(--pink)}
+
+/* ===== SALE BANNER ===== */
+.sale{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;background:var(--grad);border-radius:30px;padding:50px 6%;box-shadow:0 0 50px #9d4edd88}
+.sale h2{font-size:clamp(1.8rem,5vw,3.2rem);text-shadow:0 0 12px #fff,0 0 30px var(--cyan)}
+.sale h3{font-size:clamp(1.3rem,3vw,2rem);margin:10px 0 22px;color:#fff3b0}
+.sale .btn{background:#090617}
+.sale img{width:220px;border-radius:24px;animation:float 3s ease-in-out infinite}
+
+/* ===== GALLERY ===== */
+.gallery{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.art{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden}
+.art figcaption{position:absolute;bottom:0;width:100%;padding:12px;background:#090617cc;text-align:center;font-weight:600;transform:translateY(100%);transition:.35s}
+.art:hover figcaption{transform:none}
+
+/* ===== ABOUT, CONTACT, FOOTER ===== */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:18px;max-width:900px;margin:auto;text-align:center}
+.stats div{background:var(--card);border-radius:20px;padding:24px}
+.stats i{font-size:2rem;color:var(--pink)}
+form{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:auto}
+footer{background:#05030f;padding:50px 5% 20px;border-top:2px solid var(--purple)}
+.foot{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.foot a:not(.logo){display:block;color:var(--muted)}
+.foot a:hover{color:var(--cyan)}
+.social{display:flex;gap:12px;margin-top:12px}
+.social a{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid!important;place-items:center}
+.copy{text-align:center;color:var(--muted);margin-top:30px;font-size:.8rem}
+
+/* ===== CART DRAWER, MODAL, TOAST ===== */
+.overlay{position:fixed;inset:0;background:#000a;z-index:60;opacity:0;visibility:hidden;transition:.3s}
+.overlay.show{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;z-index:70;width:min(400px,100%);height:100%;height:100dvh;background:#100b26;padding:20px;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:.35s}
+.drawer.show{transform:none;visibility:visible;box-shadow:-10px 0 40px #9d4edd88}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.items{flex:1;overflow-y:auto}
+.item{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #9d4edd33;font-size:.85rem}
+.item img{width:70px;height:55px;object-fit:cover;border-radius:10px}
+.qty button{width:26px;height:26px;border-radius:8px;background:var(--card);margin:0 4px}
+.total{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:600;margin:14px 0}
+.modal{position:fixed;top:50%;left:50%;z-index:70;width:min(380px,92%);background:#100b26;border:1px solid var(--cyan);border-radius:22px;padding:24px;transform:translate(-50%,-50%) scale(.8);opacity:0;visibility:hidden;transition:.3s}
+.modal.show{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,150px);visibility:hidden;background:var(--grad);padding:11px 22px;border-radius:30px;z-index:80;transition:.35s;max-width:92%;text-align:center}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1200px){
+  header{flex-wrap:wrap}
+  #menu{display:block}
+  nav{display:none;order:10;width:100%;flex-direction:column}
+  nav.open{display:flex}
+  .search{order:5}
+}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .hero-btns,.sale{justify-content:center;text-align:center}
+  .search{order:9;flex-basis:100%}
+  header{gap:14px}
+  .logo{margin-right:auto;font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVIGATION ===== -->
+<header>
+  <a href="#home" class="logo"><i class="fa-solid fa-gamepad"></i>GAME<span>VERSE</span></a>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#games">Explore Games</a><a href="#categories">Categories</a>
+    <a href="#offers">Offers</a><a href="#about">About Us</a><a href="#contact">Contact</a>
+  </nav>
+  <label class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="search" type="search" placeholder="Search games..." aria-label="Search games"></label>
+  <button class="icon" id="wishBtn" aria-label="Wishlist"><i class="fa-solid fa-heart"></i><span class="badge" id="wishCount">0</span></button>
+  <button class="icon" id="cartBtn" aria-label="Cart"><i class="fa-solid fa-cart-shopping"></i><span class="badge" id="cartCount">0</span></button>
+  <button class="btn primary" id="loginBtn">Login</button>
+  <button id="menu" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+</header>
+
+<main>
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <div>
+    <span class="tag">Enter the World of Unlimited Gaming!</span>
+    <h1>LEVEL UP YOUR GAMING EXPERIENCE</h1>
+    <p>Discover your next favourite game.</p>
+    <div class="hero-btns">
+      <a href="#games" class="btn primary"><i class="fa-solid fa-rocket"></i> Explore Games</a>
+      <a href="#offers" class="btn outline"><i class="fa-solid fa-tags"></i> View Offers</a>
+    </div>
+  </div>
+  <div class="hero-art"><img data-art="hero" alt="Cartoon gamer with headphones"></div>
+</section>
+
+<!-- ===== POPULAR GAMES ===== -->
+<section id="games">
+  <h2 class="title">Popular Games</h2>
+  <p class="sub">Grab the hottest titles at the best prices</p>
+  <div class="controls">
+    <select id="filter" aria-label="Filter by category"></select>
+    <select id="sort" aria-label="Sort by price">
+      <option value="">Sort: Featured</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="categories">
+  <h2 class="title">Game Categories</h2>
+  <p class="sub">Pick your playstyle</p>
+  <div class="cats" id="cats"></div>
+</section>
+
+<!-- ===== OFFERS ===== -->
+<section id="offers">
+  <div class="sale">
+    <div>
+      <h2>MEGA GAMING SALE</h2>
+      <h3>UP TO 70% OFF</h3>
+      <button class="btn" id="shopNow"><i class="fa-solid fa-bolt"></i> Shop Now</button>
+    </div>
+    <img data-art="robot" alt="Cartoon robot">
+  </div>
+</section>
+
+<section id="gallery">
+  <h2 class="title">Anime &amp; Cartoon Gallery</h2>
+  <p class="sub">Heroes of the GameVerse</p>
+  <div class="gallery" id="galleryGrid"></div>
+</section>
+
+<section id="about">
+  <h2 class="title">About Us</h2>
+  <p class="sub">GAMEVERSE is a marketplace built by gamers, for gamers.</p>
+  <div class="stats">
+    <div><i class="fa-solid fa-gamepad"></i><h3>Curated Games</h3><p>Hand-picked titles</p></div>
+    <div><i class="fa-solid fa-tags"></i><h3>Great Deals</h3><p>Discounts up to 70%</p></div>
+    <div><i class="fa-solid fa-headset"></i><h3>Friendly Support</h3><p>Help when you need it</p></div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2 class="title">Contact</h2>
+  <p class="sub">Questions? Send us a message.</p>
+  <form id="contactForm">
+    <input class="field" required placeholder="Your name">
+    <input class="field" type="email" required placeholder="Your email">
+    <textarea class="field" rows="4" required placeholder="Your message"></textarea>
+    <button class="btn primary">Send Message</button>
+  </form>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>
+      <a href="#home" class="logo"><i class="fa-solid fa-gamepad"></i>GAME<span>VERSE</span></a>
+      <p>Enter the World of Unlimited Gaming!</p>
+      <div class="social">
+        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://discord.com" target="_blank" rel="noopener" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+      </div>
+    </div>
+    <div><h3>Explore</h3><a href="#games">Games</a><a href="#categories">Categories</a><a href="#offers">Offers</a><a href="#gallery">Gallery</a></div>
+    <div><h3>Support</h3><a href="#about">About Us</a><a href="#contact">Contact</a><a href="#contact">Help Centre</a></div>
+  </div>
+  <p class="copy">© 2026 GAMEVERSE. Demo project. Game names and cover art belong to their owners.</p>
+</footer>
+
+<!-- ===== CART / WISHLIST DRAWER, LOGIN MODAL, TOAST ===== -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="head"><h3 id="drawerTitle">Your Cart</h3><button data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="items" id="items"></div>
+  <div id="summary">
+    <div class="total"><span>Total</span><span id="total">₹0</span></div>
+    <button class="btn primary" id="checkout" style="width:100%">Checkout</button>
+  </div>
+</aside>
+<div class="modal" id="modal">
+  <div class="head"><h3>Player Login</h3><button data-close aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+  <form id="loginForm">
+    <input class="field" type="email" required placeholder="Email">
+    <input class="field" type="password" required minlength="6" placeholder="Password (min 6 characters)">
+    <button class="btn primary">Login</button>
+    <small style="color:var(--muted)">Demo only: nothing is sent or saved.</small>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+
+/* ===== ORIGINAL CARTOON ART (generated as SVG, so it never breaks) =====
+   To use your own images, replace any art(...) result with an image URL. */
+function art(skin, hair, suit, c1, c2, gear) {
+  const extras = {
+    phones: `<path d="M120 190a80 85 0 01160 0" fill="none" stroke="#00f5d4" stroke-width="14"/><rect x="103" y="175" width="30" height="55" rx="14" fill="#ff2e93"/><rect x="267" y="175" width="30" height="55" rx="14" fill="#ff2e93"/>`,
+    wizard: `<path d="M105 148L215 20l80 128z" fill="#5a189a"/><rect x="95" y="138" width="210" height="18" rx="9" fill="#ffd60a"/>`,
+    helmet: `<path d="M120 180q0-100 80-100t80 100l-25-35H145z" fill="#adb5bd"/><path d="M190 80q10-60 70-50-40 15-45 55z" fill="#ff2e93"/>`,
+    visor: `<rect x="132" y="178" width="136" height="34" rx="17" fill="#00f5d4" opacity=".85"/>`,
+    ninja: `<rect x="128" y="142" width="144" height="24" fill="#222"/><rect x="178" y="145" width="44" height="18" fill="#ced4da"/><path d="M138 225h124q-10 55-62 55t-62-55z" fill="#222"/>`,
+    robot: `<rect x="195" y="62" width="10" height="55" fill="#adb5bd"/><circle cx="200" cy="55" r="18" fill="#ff2e93"/><rect x="138" y="170" width="124" height="50" rx="18" fill="#090617"/><circle cx="170" cy="195" r="12" fill="#00f5d4"/><circle cx="230" cy="195" r="12" fill="#00f5d4"/>`
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <circle cx="60" cy="70" r="30" fill="#fff" opacity=".15"/><circle cx="340" cy="120" r="55" fill="#fff" opacity=".1"/>
+  <path d="M45 250l8 18 18 8-18 8-8 18-8-18-18-8 18-8zM335 45l7 15 15 7-15 7-7 15-7-15-15-7 15-7z" fill="#fff"/>
+  <path d="M80 400q10-120 120-120t120 120z" fill="${suit}"/>
+  <rect x="180" y="250" width="40" height="45" fill="${skin}"/>
+  <ellipse cx="200" cy="190" rx="74" ry="82" fill="${skin}"/>
+  <path d="M122 200q-20-110 70-108l15-22 8 26q80 10 62 108l-20-58-25 20 2-30q-40 35-92 28z" fill="${hair}"/>
+  <ellipse cx="172" cy="195" rx="11" ry="15" fill="#140c2e"/><ellipse cx="228" cy="195" rx="11" ry="15" fill="#140c2e"/>
+  <circle cx="176" cy="189" r="4" fill="#fff"/><circle cx="232" cy="189" r="4" fill="#fff"/>
+  <path d="M180 233q20 18 40 0" fill="none" stroke="#7a2048" stroke-width="5" stroke-linecap="round"/>
+  ${extras[gear]}</svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const ART = {
+  hero:   art('#ffcfa8','#7b2ff7','#3a86ff','#3a0ca3','#ff2e93','phones'),
+  mage:   art('#f4c095','#e0e0ff','#7209b7','#240046','#4361ee','wizard'),
+  knight: art('#c68863','#3d2314','#6c757d','#9d0208','#ffba08','helmet'),
+  cyber:  art('#ffdbb5','#ff2e93','#10002b','#03045e','#00b4d8','visor'),
+  ninja:  art('#e8b08a','#ffd60a','#343a40','#004b23','#00f5d4','ninja'),
+  robot:  art('#adb5bd','#6c757d','#3a86ff','#5a189a','#00f5d4','robot')
+};
+document.querySelectorAll('[data-art]').forEach(img => img.src = ART[img.dataset.art]);
+
+/* ===== DATA ===== */
+const steam = id => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`;
+// name, categories, description, price, discount %, rating, image, fallback art
+const games = [
+  ['Minecraft',['Adventure','Open World','Multiplayer'],'Build, explore and survive in a blocky universe.',999,20,4.8,'',ART.hero],
+  ['GTA V',['Action','Open World','Racing','Shooting','Multiplayer'],'Heists and chaos across a huge open city.',1499,50,4.7,steam(271590),ART.cyber],
+  ['Cyberpunk 2077',['Action','Open World','Shooting'],'A neon-soaked RPG set in Night City.',2499,40,4.5,steam(1091500),ART.cyber],
+  ['Naruto Ultimate Ninja Storm 4',['Anime','Action','Multiplayer'],'Fast, flashy ninja battles.',1299,60,4.6,steam(349040),ART.ninja],
+  ['Dragon Ball Z Kakarot',['Anime','Action','Adventure'],'Relive the Saiyan saga as Goku.',1799,45,4.5,steam(851850),ART.knight],
+  ['The Witcher 3',['Adventure','Open World','Action'],'Hunt monsters in a vast fantasy world.',999,70,4.9,steam(292030),ART.mage],
+  ['Resident Evil 4',['Action','Shooting'],'Survival horror, rebuilt and intense.',2499,30,4.8,steam(2050650),ART.knight],
+  ['Spider-Man Remastered',['Action','Adventure','Open World'],'Swing through New York as Spider-Man.',2999,35,4.8,steam(1817070),ART.hero],
+  ['Forza Horizon 5',['Racing','Open World','Multiplayer'],'Race through the landscapes of Mexico.',2999,50,4.7,steam(1551360),ART.robot],
+  ['PGA TOUR 2K23',['Sports','Multiplayer'],'Tee off on famous golf courses.',1999,55,4.1,steam(1588010),ART.ninja]
+].map(([name,cats,desc,price,off,rating,img,fallback], id) =>
+  ({id,name,cats,desc,price,off,rating,img:img||fallback,fallback,sale:Math.round(price*(100-off)/100)}));
+
+const categories = [['Action','fist-raised','knight'],['Adventure','map','mage'],['Anime','wand-magic-sparkles','ninja'],['Racing','car-side','robot'],
+  ['Shooting','crosshairs','cyber'],['Open World','earth-asia','hero'],['Sports','futbol','ninja'],['Multiplayer','users','robot']];
+
+/* ===== STATE (saved in the browser) ===== */
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const save = () => { try { localStorage.setItem('gvCart', JSON.stringify(cart)); localStorage.setItem('gvWish', JSON.stringify(wish)); } catch {} };
+let cart = load('gvCart', {});   // {gameId: quantity}
+let wish = load('gvWish', []);   // [gameId]
+let view = 'cart';
+
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const image = g => `<img src="${g.img}" data-fallback="${g.fallback}" alt="${g.name} cover" loading="lazy">`;
+// Swap in cartoon art if an external cover fails to load
+document.addEventListener('error', e => {
+  const f = e.target.dataset && e.target.dataset.fallback;
+  if (f && e.target.src !== f) e.target.src = f;
+}, true);
+
+/* ===== RENDER ===== */
+function renderGames() {
+  const q = $('#search').value.trim().toLowerCase(), cat = $('#filter').value, sort = $('#sort').value;
+  const list = games.filter(g => g.name.toLowerCase().includes(q) && (!cat || g.cats.includes(cat)));
+  if (sort) list.sort((a,b) => sort === 'low' ? a.sale - b.sale : b.sale - a.sale);
+  $('#grid').innerHTML = list.map(g => `
+    <article class="card">
+      <div class="cover">${image(g)}<span class="off">-${g.off}%</span>
+        <button class="heart ${wish.includes(g.id)?'on':''}" data-act="wish" data-id="${g.id}" aria-label="Wishlist ${g.name}"><i class="fa-solid fa-heart"></i></button></div>
+      <div class="info">
+        <span class="cat">${g.cats.slice(0,2).join(' • ')}</span><h3>${g.name}</h3><p>${g.desc}</p>
+        <div class="stars" aria-label="${g.rating} out of 5">${'★'.repeat(Math.round(g.rating))}${'☆'.repeat(5-Math.round(g.rating))} ${g.rating}</div>
+        <div class="price"><b>${inr(g.sale)}</b><s>${inr(g.price)}</s></div>
+        <div class="actions">
+          <button class="btn primary" data-act="buy" data-id="${g.id}">Buy Now</button>
+          <button class="btn outline" data-act="add" data-id="${g.id}">Add to Cart</button>
+        </div>
+      </div>
+    </article>`).join('') || '<p class="empty">No games found. Try another search or category.</p>';
+}
+
+function renderDrawer() {
+  const isCart = view === 'cart';
+  const ids = isCart ? Object.keys(cart).map(Number) : wish;
+  $('#drawerTitle').textContent = isCart ? 'Your Cart' : 'Your Wishlist';
+  $('#summary').hidden = !isCart;
+  $('#items').innerHTML = ids.map(id => {
+    const g = games[id];
+    return `<div class="item">${image(g)}<div><strong>${g.name}</strong><br>${inr(g.sale)}
+      ${isCart ? `<div class="qty"><button data-act="dec" data-id="${id}">−</button>${cart[id]}<button data-act="add" data-id="${id}">+</button></div>`
+               : `<br><button class="cat" data-act="add" data-id="${id}">Add to cart</button>`}</div>
+      <button data-act="${isCart?'remove':'wish'}" data-id="${id}" aria-label="Remove"><i class="fa-solid fa-trash"></i></button></div>`;
+  }).join('') || `<p class="empty">Your ${isCart?'cart':'wishlist'} is empty.</p>`;
+}
+
+function update() {
+  const entries = Object.entries(cart);
+  $('#cartCount').textContent = entries.reduce((s,[,q]) => s + q, 0);
+  $('#wishCount').textContent = wish.length;
+  $('#total').textContent = inr(entries.reduce((s,[id,q]) => s + games[id].sale * q, 0));
+  save(); renderGames(); renderDrawer();
+}
+
+/* ===== UI HELPERS ===== */
+let timer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(timer); timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function closeAll() { ['#drawer','#modal','#overlay'].forEach(s => $(s).classList.remove('show')); }
+function open(sel) { closeAll(); $(sel).classList.add('show'); $('#overlay').classList.add('show'); }
+function openDrawer(v) { view = v; renderDrawer(); open('#drawer'); }
+function goToGames(cat = '') {
+  $('#filter').value = cat; $('#search').value = ''; renderGames();
+  $('#games').scrollIntoView({behavior:'smooth'});
+}
+
+/* ===== EVENTS ===== */
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]') || e.target.id === 'overlay') return closeAll();
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const id = Number(el.dataset.id), act = el.dataset.act;
+  if (act === 'cat') return goToGames(el.dataset.cat);
+  if (act === 'add' || act === 'buy') { cart[id] = (cart[id] || 0) + 1; toast(games[id].name + ' added to cart'); }
+  if (act === 'dec' && --cart[id] < 1) delete cart[id];
+  if (act === 'remove') delete cart[id];
+  if (act === 'wish') {
+    wish = wish.includes(id) ? wish.filter(x => x !== id) : [...wish, id];
+    toast(wish.includes(id) ? 'Added to wishlist' : 'Removed from wishlist');
+  }
+  update();
+  if (act === 'buy') openDrawer('cart');
+});
+
+$('#filter').innerHTML = '<option value="">All Categories</option>' + categories.map(([c]) => `<option>${c}</option>`).join('');
+$('#cats').innerHTML = categories.map(([c,icon,a]) =>
+  `<button class="tile" data-act="cat" data-cat="${c}"><img src="${ART[a]}" alt=""><span><i class="fa-solid fa-${icon}"></i>${c} Games</span></button>`).join('');
+$('#galleryGrid').innerHTML = [['hero','Anime Gamer'],['mage','Fantasy Mage'],['knight','Fantasy Warrior'],['cyber','Cyber Runner'],['ninja','Shadow Ninja'],['robot','Robo Buddy']]
+  .map(([a,n]) => `<figure class="art"><img src="${ART[a]}" alt="${n}"><figcaption>${n}</figcaption></figure>`).join('');
+
+$('#search').addEventListener('input', renderGames);
+$('#search').addEventListener('keydown', e => { if (e.key === 'Enter') $('#games').scrollIntoView({behavior:'smooth'}); });
+$('#filter').addEventListener('change', renderGames);
+$('#sort').addEventListener('change', renderGames);
+$('#cartBtn').onclick = () => openDrawer('cart');
+$('#wishBtn').onclick = () => openDrawer('wish');
+$('#loginBtn').onclick = () => open('#modal');
+$('#shopNow').onclick = () => goToGames();
+$('#menu').onclick = () => $('#nav').classList.toggle('open');
+$('#nav').onclick = () => $('#nav').classList.remove('open');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+$('#checkout').onclick = () => {
+  if (!Object.keys(cart).length) return toast('Your cart is empty');
+  cart = {}; update(); closeAll(); toast('Demo order placed. No payment was taken.');
+};
+$('#loginForm').onsubmit = e => { e.preventDefault(); e.target.reset(); closeAll(); toast('Demo login successful'); };
+$('#contactForm').onsubmit = e => { e.preventDefault(); e.target.reset(); toast('Demo only: your message was not sent.'); };
+
+update();
+</script>
+</body>
+</html>
