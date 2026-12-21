@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON NEXUS Arcade</title>
+<style>
+:root{--cyan:#22e6ff;--pink:#ff3d9a;--violet:#8257ff;--panel:#16122e;--muted:#aaa3c8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#fff;background:#08071a;overflow-x:hidden;
+  background-image:radial-gradient(circle at 15% 15%,#8257ff44,transparent 45%),radial-gradient(circle at 85% 80%,#ff3d9a33,transparent 45%);background-attachment:fixed}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.screen.active{display:flex;animation:enter .4s ease}
+@keyframes enter{from{opacity:0;transform:translateY(20px)}}
+h1{font-size:clamp(2.4rem,10vw,5.5rem);font-weight:900;letter-spacing:3px;line-height:1.1;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 20px #8257ff)}
+h2{font-size:clamp(1.6rem,5vw,2.6rem);text-shadow:0 0 18px var(--violet)}
+p{color:var(--muted);line-height:1.6;max-width:620px}
+button,input{font:inherit;color:#fff}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--violet);border-radius:14px;padding:12px 24px;font-weight:600;transition:.2s}
+button:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 0 22px #22e6ff77}
+.primary{background:linear-gradient(120deg,#d9207a,#6236d9);border:0;box-shadow:0 0 20px #ff3d9a66}
+.stack{display:flex;flex-direction:column;gap:12px;width:min(320px,100%)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;width:min(850px,100%)}
+.card{padding:24px;border-radius:22px;background:#16122ecc}
+.card b{display:block;font-size:1.2rem;margin:6px 0}
+.card small{color:var(--muted);font-weight:400}
+.big{font-size:2.8rem}
+/* Gameplay */
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;max-width:900px}
+.hud div{background:var(--panel);border-radius:10px;padding:5px;font-size:.7rem;color:var(--muted)}
+.hud b{display:block;font-size:1.1rem;color:var(--cyan)}
+.stage{position:relative;width:min(900px,100%,calc((100vh - 200px)*1.6))}
+canvas{display:block;width:100%;border:2px solid var(--violet);border-radius:18px;background:#0c0a22;box-shadow:0 0 40px #8257ff66;touch-action:none}
+.overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#08071ae8;border-radius:18px;padding:12px;overflow:auto}
+.overlay.active{display:flex;animation:enter .3s}
+.overlay button{padding:9px 20px}
+#info{font-size:.9rem}
+/* Lists */
+table{width:min(700px,100%);border-collapse:collapse;font-size:.85rem}
+td,th{padding:8px 4px;border-bottom:1px solid #8257ff55}
+input{background:var(--panel);border:1px solid var(--violet);border-radius:10px;padding:10px;text-align:center}
+.locked{opacity:.4}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-150%);visibility:hidden;background:linear-gradient(90deg,#6236d9,#d9207a);padding:10px 22px;border-radius:30px;transition:.4s;z-index:9;width:max-content;max-width:92%}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;z-index:8;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(max-width:600px){.stage{width:min(100%,calc((100vh - 200px)*.75))}.hud b{font-size:.95rem}}
+</style>
+</head>
+<body>
+
+<section class="screen active" id="welcome">
+  <div class="big">🎮</div><h1>NEON NEXUS</h1>
+  <p>Three arcade challenges. Five levels each. How far can you go?</p>
+  <button class="primary" data-go="menu">Enter Arcade</button>
+</section>
+
+<section class="screen" id="menu">
+  <h2>Main Menu</h2>
+  <p id="greeting"></p>
+  <div class="stack">
+    <button class="primary" data-go="games">▶ Start Game</button>
+    <button data-go="board">🏆 Leaderboard</button>
+    <button data-go="stats">📊 Stats &amp; Achievements</button>
+    <button data-go="help">📖 How to Play</button>
+    <button data-go="settings">⚙️ Settings</button>
+  </div>
+</section>
+
+<section class="screen" id="games">
+  <h2>Game Selection</h2>
+  <div class="grid" id="gameList"></div>
+  <button data-go="menu">← Back</button>
+</section>
+
+<section class="screen" id="difficulty">
+  <h2>Select Difficulty</h2>
+  <div class="grid">
+    <button class="card" data-diff="easy"><span class="big">🌱</span><b>Easy</b><small>5 lives, slower hazards</small></button>
+    <button class="card" data-diff="medium"><span class="big">⚡</span><b>Medium</b><small>3 lives, 1.5× points</small></button>
+    <button class="card" data-diff="hard"><span class="big">🔥</span><b>Hard</b><small>2 lives, 2× points</small></button>
+  </div>
+  <button data-go="games">← Back</button>
+</section>
+
+<section class="screen" id="play">
+  <div class="hud">
+    <div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div><div>Level<b id="level">1</b></div>
+    <div>Time<b id="time">0</b></div><div>Lives<b id="lives">0</b></div>
+  </div>
+  <p id="info"></p>
+  <div class="stage">
+    <canvas id="canvas" width="800" height="500"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="title"></h2><p id="message"></p>
+      <div class="row" id="actions"></div>
+    </div>
+  </div>
+  <div class="row">
+    <button id="pauseBtn">⏸ Pause</button>
+    <button id="restartBtn">🔁 Restart</button>
+    <button class="muteBtn"></button>
+  </div>
+</section>
+
+<section class="screen" id="board">
+  <h2>Leaderboard</h2>
+  <p>Top 10 scores on this device</p>
+  <table id="table"></table>
+  <button data-go="menu">← Back</button>
+</section>
+
+<section class="screen" id="stats">
+  <h2>Your Performance</h2>
+  <div class="grid" id="statList"></div>
+  <h2>Achievements</h2>
+  <div class="grid" id="awardList"></div>
+  <button data-go="menu">← Back</button>
+</section>
+
+<section class="screen" id="help">
+  <h2>How to Play</h2>
+  <p><b>Move:</b> arrow keys or WASD, or move the mouse / drag your finger on the arena.</p>
+  <p>💎 <b>Crystal Run:</b> collect the target number of crystals while dodging red hazards.</p>
+  <p>🛡️ <b>Neon Survival:</b> stay alive until the timer ends. Stars give bonus points.</p>
+  <p>🎯 <b>Target Blitz:</b> click or tap targets (or move the crosshair and press Space). Avoid bombs.</p>
+  <p>Chain pickups within 2 seconds for combo bonuses. Finishing early adds a time bonus. Press P or Esc to pause.</p>
+  <button data-go="menu">← Back</button>
+</section>
+
+<section class="screen" id="settings">
+  <h2>Settings</h2>
+  <div class="stack">
+    <label for="nameInput">Player name</label>
+    <input id="nameInput" maxlength="14">
+    <button class="muteBtn"></button>
+    <button id="musicBtn"></button>
+    <button id="resetBtn">🗑 Reset All Progress</button>
+    <button data-go="menu">← Back</button>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+
+/* ---------- Configuration ---------- */
+const GAMES = {
+  crystal:  { name: 'Crystal Run',   icon: '💎', text: 'Collect crystals, dodge hazards.', time: 40 },
+  survival: { name: 'Neon Survival', icon: '🛡️', text: 'Outlast a swarm of hazards.',      time: 25 },
+  blitz:    { name: 'Target Blitz',  icon: '🎯', text: 'Hit targets fast, avoid bombs.',   time: 35 }
+};
+const DIFFICULTY = {
+  easy:   { lives: 5, speed: 0.75, points: 1 },
+  medium: { lives: 3, speed: 1,    points: 1.5 },
+  hard:   { lives: 2, speed: 1.3,  points: 2 }
+};
+// Each level introduces a different challenge
+const LEVELS = [
+  { name: 'Warm-up',      hazards: 3, speed: 110 },
+  { name: 'Overdrive',    hazards: 4, speed: 150 },
+  { name: 'The Hunter',   hazards: 4, speed: 140, hunter: true },
+  { name: 'Giants',       hazards: 5, speed: 140, big: true },
+  { name: 'Final Chaos',  hazards: 6, speed: 165, hunter: true, big: true }
+];
+const AWARDS = {
+  first: ['🌟', 'First Steps', 'Complete a level'],
+  combo: ['🔗', 'Combo Master', 'Reach a 5× combo'],
+  rich:  ['💰', 'High Roller', 'Score 1,000 in one run'],
+  flawless: ['🛡️', 'Untouchable', 'Finish a level without damage'],
+  champion: ['👑', 'Champion', 'Beat all 5 levels'],
+  hardcore: ['🔥', 'Hardcore', 'Complete a level on Hard']
+};
+const KEYS = { arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0], arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1] };
+
+/* ---------- Saved data ---------- */
+const defaults = () => ({ name: 'Player', sound: true, music: true, scores: [], awards: [],
+  games: 0, wins: 0, pickups: 0, combo: 0, seconds: 0 });
+function loadData() {
+  try { return { ...defaults(), ...JSON.parse(localStorage.getItem('neonNexus')) }; }
+  catch { return defaults(); }
+}
+let data = loadData();
+const save = () => { try { localStorage.setItem('neonNexus', JSON.stringify(data)); } catch {} };
+
+/* ---------- Game state ---------- */
+const run = { game: 'crystal', diff: 'medium', state: 'idle', recorded: true };
+let player, hazards, items, pointer = null, last = 0;
+const pressed = new Set();
+
+/* ---------- Sound ---------- */
+let audio, beat = 0;
+function initAudio() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  audio = audio || new Ctx();
+  audio.resume();
+}
+function tone(freq, length = 0.12, type = 'sine', volume = 0.07) {
+  if (!audio || !data.sound) return;
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(); osc.stop(audio.currentTime + length);
+}
+setInterval(() => {
+  if (run.state === 'playing' && data.music) tone([196,247,294,392,220,262,330,440][beat++ % 8], 0.25, 'triangle', 0.03);
+}, 270);
+
+/* ---------- Screens and UI ---------- */
+function show(id) {
+  if (run.state === 'playing') pauseGame();
+  if (id !== 'play' && run.state !== 'idle') { recordRun(); run.state = 'idle'; }
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  if (id === 'menu') $('greeting').textContent = `Welcome, ${data.name}!`;
+  if (id === 'board') renderBoard();
+  if (id === 'stats') renderStats();
+  window.scrollTo(0, 0);
+}
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2500);
+}
+function showOverlay(title, message, buttons) {
+  $('title').textContent = title;
+  $('message').textContent = message;
+  $('actions').replaceChildren(...buttons.map(([label, action]) => {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.onclick = action;
+    return button;
+  }));
+  $('overlay').classList.add('active');
+}
+const hideOverlay = () => $('overlay').classList.remove('active');
+function updateLabels() {
+  document.querySelectorAll('.muteBtn').forEach(b => b.textContent = data.sound ? '🔊 Sound On' : '🔇 Muted');
+  $('musicBtn').textContent = data.music ? '🎵 Music On' : '🎵 Music Off';
+}
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+}
+function renderBoard() {
+  $('table').innerHTML = data.scores.length
+    ? '<tr><th>#</th><th>Player</th><th>Game</th><th>Mode</th><th>Score</th></tr>' + data.scores.map((s, i) =>
+      `<tr><td>${i + 1}</td><td>${escapeHtml(s.name)}</td><td>${GAMES[s.game].name}</td><td>${s.diff}</td><td>${s.score}</td></tr>`).join('')
+    : '<tr><td>No scores yet. Play your first game!</td></tr>';
+}
+const card = (icon, title, text, extra = '') => `<div class="card ${extra}"><span class="big">${icon}</span><b>${title}</b><small>${text}</small></div>`;
+function renderStats() {
+  $('statList').innerHTML = card('🎮', data.games, 'Games played') + card('🏁', data.wins, 'Full victories') +
+    card('✨', data.pickups, 'Items collected') + card('🔗', data.combo + '×', 'Best combo') +
+    card('⏱️', Math.floor(data.seconds / 60) + ' min', 'Play time');
+  $('awardList').innerHTML = Object.entries(AWARDS).map(([key, [icon, title, text]]) => {
+    const open = data.awards.includes(key);
+    return card(open ? icon : '🔒', title, text, open ? '' : 'locked');
+  }).join('');
+}
+function unlock(key) {
+  if (data.awards.includes(key)) return;
+  data.awards.push(key);
+  save();
+  toast(`Achievement unlocked: ${AWARDS[key][1]}`);
+}
+const bestScore = () => Math.max(0, run.score || 0,
+  ...data.scores.filter(s => s.game === run.game && s.diff === run.diff).map(s => s.score));
+
+/* ---------- Game flow ---------- */
+function newGame() {
+  recordRun();
+  initAudio();
+  Object.assign(run, { score: 0, level: 1, lives: DIFFICULTY[run.diff].lives, recorded: false });
+  data.games++;
+  save();
+  show('play');
+  startLevel();
+}
+function startLevel() {
+  const phone = window.matchMedia('(max-width: 600px)').matches;
+  canvas.width = phone ? 480 : 800;
+  canvas.height = phone ? 640 : 500;
+  const config = LEVELS[run.level - 1];
+  player = { x: canvas.width / 2, y: canvas.height / 2, r: 14 };
+  Object.assign(run, { time: GAMES[run.game].time, collected: 0, goal: 6 + run.level * 2, combo: 0,
+    comboTime: 0, safe: 1.5, hit: false, state: 'playing' });
+  pointer = null;
+  pressed.clear();
+  items = [];
+  const count = run.game === 'blitz' ? Math.ceil(config.hazards / 2)
+              : config.hazards + (run.game === 'survival' ? 2 : 0);
+  hazards = Array.from({ length: count }, (_, i) => makeHazard(config, config.hunter && i === 0));
+  const wanted = run.game === 'blitz' ? 3 : run.game === 'crystal' ? 4 : 2;
+  for (let i = 0; i < wanted; i++) items.push(makeItem());
+  hideOverlay();
+  $('pauseBtn').disabled = false;
+  $('info').textContent = `${GAMES[run.game].name} · ${config.name}`;
+  updateHud();
+}
+const random = (min, max) => min + Math.random() * (max - min);
+// Pick a position away from the player
+function spot(margin, distance) {
+  let x, y, tries = 0;
+  do { x = random(margin, canvas.width - margin); y = random(margin, canvas.height - margin); }
+  while (Math.hypot(x - player.x, y - player.y) < distance && ++tries < 100);
+  return { x, y };
+}
+function makeHazard(config, hunter) {
+  const speed = config.speed * DIFFICULTY[run.diff].speed, angle = random(0, Math.PI * 2);
+  return { ...spot(30, 180), r: config.big ? random(16, 27) : 14, hunter,
+    vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, speed };
+}
+function makeItem() {
+  const r = run.game === 'blitz' ? 30 - run.level * 2 : 13;
+  return { ...spot(40, 100), r, life: run.game === 'blitz' ? random(2.5, 4) / DIFFICULTY[run.diff].speed : Infinity };
+}
+function addScore(points) {
+  run.score += Math.round(points * DIFFICULTY[run.diff].points);
+  if (run.score >= 1000) unlock('rich');
+}
+function collect(index) {
+  run.combo = run.comboTime > 0 ? run.combo + 1 : 1;
+  run.comboTime = 2;
+  run.collected++;
+  data.pickups++;
+  data.combo = Math.max(data.combo, run.combo);
+  addScore(10 + (run.combo - 1) * 2);
+  if (run.combo >= 5) unlock('combo');
+  tone(500 + run.combo * 60);
+  items[index] = makeItem();
+}
+function damage() {
+  if (run.safe > 0) return;
+  run.lives--;
+  run.safe = 1.5;
+  run.hit = true;
+  run.combo = 0;
+  tone(100, 0.35, 'sawtooth', 0.15);
+}
+// Target Blitz: shoot at a point
+function fire(x, y) {
+  if (run.state !== 'playing' || run.game !== 'blitz') return;
+  const target = items.findIndex(t => Math.hypot(t.x - x, t.y - y) < t.r + 8);
+  if (target >= 0) return collect(target);
+  const bomb = hazards.find(h => Math.hypot(h.x - x, h.y - y) < h.r + 4);
+  if (bomb) { run.safe = 0; damage(); Object.assign(bomb, spot(30, 100)); }
+  else { run.combo = 0; tone(180, 0.08, 'square'); }
+}
+function pauseGame() {
+  if (run.state !== 'playing') return;
+  run.state = 'paused';
+  $('pauseBtn').textContent = '▶ Resume';
+  showOverlay('Paused', 'Your progress is safe.', [['▶ Resume', resumeGame], ['🔁 Restart', newGame], ['🏠 Main Menu', () => show('menu')]]);
+}
+function resumeGame() {
+  if (run.state !== 'paused') return;
+  pressed.clear();
+  pointer = null;
+  run.state = 'playing';
+  $('pauseBtn').textContent = '⏸ Pause';
+  hideOverlay();
+}
+// Add a finished or abandoned run to the leaderboard once
+function recordRun() {
+  if (run.recorded) return;
+  run.recorded = true;
+  if (run.score > 0) {
+    data.scores.push({ name: data.name, score: run.score, game: run.game, diff: run.diff });
+    data.scores = data.scores.sort((a, b) => b.score - a.score).slice(0, 10);
+  }
+  save();
+}
+function completeLevel() {
+  const bonus = run.game === 'survival' ? run.lives * 50 : Math.ceil(run.time) * 3;
+  addScore(bonus);
+  unlock('first');
+  if (!run.hit) unlock('flawless');
+  if (run.diff === 'hard') unlock('hardcore');
+  if (run.level === LEVELS.length) return endGame(true);
+  run.state = 'complete';
+  save();
+  $('pauseBtn').disabled = true;
+  tone(660, 0.4, 'square');
+  showOverlay(`Level ${run.level} Complete!`, `Bonus: ${Math.round(bonus * DIFFICULTY[run.diff].points)} · Score: ${run.score}`,
+    [['Next Level ▶', () => { run.level++; startLevel(); }], ['🏠 Main Menu', () => show('menu')]]);
+  updateHud();
+}
+function endGame(won) {
+  run.state = 'over';
+  $('pauseBtn').disabled = true;
+  const record = run.score > Math.max(0, ...data.scores.filter(s => s.game === run.game && s.diff === run.diff).map(s => s.score));
+  if (won) { data.wins++; unlock('champion'); confetti(); }
+  recordRun();
+  tone(won ? 880 : 110, 0.7, won ? 'square' : 'sawtooth');
+  showOverlay(won ? '🏆 You Win!' : 'Game Over',
+    `Final score: ${run.score} · Level ${run.level}${record ? ' · New high score!' : ''}`,
+    [['🔁 Play Again', newGame], ['🏆 Leaderboard', () => show('board')], ['🏠 Main Menu', () => show('menu')]]);
+  updateHud();
+}
+function confetti() {
+  for (let i = 0; i < 90; i++) {
+    const piece = document.createElement('i');
+    piece.className = 'confetti';
+    piece.style.cssText = `left:${random(0, 98)}%;background:hsl(${random(0, 360)},100%,60%);animation-delay:${random(0, 1.5)}s`;
+    document.body.append(piece);
+    setTimeout(() => piece.remove(), 5000);
+  }
+}
+
+/* ---------- Update and draw ---------- */
+function update(dt) {
+  let dx = 0, dy = 0;
+  pressed.forEach(k => { dx += KEYS[k][0]; dy += KEYS[k][1]; });
+  const speed = 320;
+  if (dx || dy) {
+    const length = Math.hypot(dx, dy);
+    player.x += dx / length * speed * dt;
+    player.y += dy / length * speed * dt;
+    pointer = null;
+  } else if (pointer) {
+    const distance = Math.hypot(pointer.x - player.x, pointer.y - player.y);
+    if (distance > 1) {
+      const step = Math.min(1, speed * dt / distance);
+      player.x += (pointer.x - player.x) * step;
+      player.y += (pointer.y - player.y) * step;
+    }
+  }
+  player.x = Math.max(player.r, Math.min(canvas.width - player.r, player.x));
+  player.y = Math.max(player.r, Math.min(canvas.height - player.r, player.y));
+
+  run.time -= dt;
+  data.seconds += dt;
+  run.safe = Math.max(0, run.safe - dt);
+  run.comboTime -= dt;
+
+  hazards.forEach(h => {
+    if (h.hunter && run.game !== 'blitz') {   // slowly chases the player
+      const angle = Math.atan2(player.y - h.y, player.x - h.x);
+      h.vx = Math.cos(angle) * h.speed * 0.55;
+      h.vy = Math.sin(angle) * h.speed * 0.55;
+    }
+    // Survival gets steadily faster as time passes
+    const boost = run.game === 'survival' ? 1 + (GAMES.survival.time - run.time) / 80 : 1;
+    h.x += h.vx * boost * dt;
+    h.y += h.vy * boost * dt;
+    if (h.x < h.r || h.x > canvas.width - h.r) { h.vx *= -1; h.x = Math.max(h.r, Math.min(canvas.width - h.r, h.x)); }
+    if (h.y < h.r || h.y > canvas.height - h.r) { h.vy *= -1; h.y = Math.max(h.r, Math.min(canvas.height - h.r, h.y)); }
+    if (run.game !== 'blitz' && Math.hypot(h.x - player.x, h.y - player.y) < h.r + player.r) damage();
+  });
+  items.forEach((item, i) => {
+    item.life -= dt;
+    if (item.life <= 0) { items[i] = makeItem(); run.combo = 0; }
+    else if (run.game !== 'blitz' && Math.hypot(item.x - player.x, item.y - player.y) < item.r + player.r) collect(i);
+  });
+
+  if (run.lives <= 0) return endGame(false);
+  if (run.game !== 'survival' && run.collected >= run.goal) return completeLevel();
+  if (run.time <= 0) return run.game === 'survival' ? completeLevel() : endGame(false);
+  updateHud();
+}
+function circle(x, y, r, color) {
+  ctx.shadowColor = ctx.fillStyle = color;
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+function draw() {
+  ctx.shadowBlur = 0;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#8257ff22';
+  ctx.beginPath();
+  for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+  for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+  ctx.stroke();
+  if (!player) return;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  items.forEach(item => {
+    circle(item.x, item.y, item.r, run.game === 'blitz' ? '#22e6ff' : '#14556b');
+    ctx.font = `${item.r * 1.4}px serif`;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(run.game === 'blitz' ? '🎯' : run.game === 'crystal' ? '💎' : '⭐', item.x, item.y);
+  });
+  hazards.forEach(h => {
+    circle(h.x, h.y, h.r, h.hunter ? '#ff9f1c' : '#ff355e');
+    ctx.font = `${h.r * 1.3}px serif`;
+    ctx.fillStyle = '#fff';
+    ctx.fillText(run.game === 'blitz' ? '💣' : h.hunter ? '👁️' : '✖', h.x, h.y);
+  });
+  if (run.game === 'blitz') {   // crosshair
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 16, 0, Math.PI * 2);
+    ctx.moveTo(player.x - 24, player.y); ctx.lineTo(player.x + 24, player.y);
+    ctx.moveTo(player.x, player.y - 24); ctx.lineTo(player.x, player.y + 24);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  } else if (run.safe === 0 || Math.floor(run.safe * 10) % 2) {
+    circle(player.x, player.y, player.r, '#8dff6a');
+    circle(player.x, player.y, 6, '#fff');
+  }
+}
+function updateHud() {
+  $('score').textContent = run.score;
+  $('best').textContent = bestScore();
+  $('level').textContent = `${run.level}/5`;
+  $('time').textContent = Math.max(0, Math.ceil(run.time));
+  $('lives').textContent = Math.max(0, run.lives);
+  const progress = run.game === 'survival' ? 'Survive the countdown' : `Goal ${run.collected}/${run.goal}`;
+  $('info').textContent = `${LEVELS[run.level - 1].name} · ${progress}${run.combo > 1 ? ` · Combo ${run.combo}×` : ''}`;
+}
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  if (run.state === 'playing') { update(dt); draw(); }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-go]');
+  if (link) { initAudio(); show(link.dataset.go); }
+});
+$('gameList').innerHTML = Object.entries(GAMES).map(([key, g]) =>
+  `<button class="card" data-game="${key}"><span class="big">${g.icon}</span><b>${g.name}</b><small>${g.text}</small></button>`).join('');
+document.querySelectorAll('[data-game]').forEach(b => b.onclick = () => { run.game = b.dataset.game; show('difficulty'); });
+document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { run.diff = b.dataset.diff; newGame(); });
+document.querySelectorAll('.muteBtn').forEach(b => b.onclick = () => { data.sound = !data.sound; save(); updateLabels(); });
+$('musicBtn').onclick = () => { data.music = !data.music; save(); updateLabels(); };
+$('pauseBtn').onclick = () => run.state === 'paused' ? resumeGame() : pauseGame();
+$('restartBtn').onclick = newGame;
+$('nameInput').value = data.name;
+$('nameInput').oninput = e => { data.name = e.target.value.trim() || 'Player'; save(); };
+$('resetBtn').onclick = () => {
+  if (!confirm('Delete all scores, statistics and achievements?')) return;
+  data = defaults();
+  save();
+  $('nameInput').value = data.name;
+  updateLabels();
+  toast('Progress reset');
+};
+
+document.addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  if (!$('play').classList.contains('active')) return;
+  if (key === 'p' || key === 'escape') return run.state === 'paused' ? resumeGame() : pauseGame();
+  if (run.state !== 'playing') return;
+  if (KEYS[key]) { e.preventDefault(); pressed.add(key); }
+  if (key === ' ') { e.preventDefault(); if (!e.repeat) fire(player.x, player.y); }
+});
+document.addEventListener('keyup', e => pressed.delete(e.key.toLowerCase()));
+function toCanvas(e) {
+  const box = canvas.getBoundingClientRect();
+  return { x: (e.clientX - box.left) * canvas.width / box.width, y: (e.clientY - box.top) * canvas.height / box.height };
+}
+canvas.addEventListener('pointermove', e => { if (run.state === 'playing') pointer = toCanvas(e); });
+canvas.addEventListener('pointerdown', e => {
+  if (run.state !== 'playing') return;
+  pointer = toCanvas(e);
+  if (run.game === 'blitz') { Object.assign(player, pointer); fire(pointer.x, pointer.y); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); save(); } });
+window.addEventListener('pagehide', () => { recordRun(); save(); });
+
+// Keep the Pause button label in sync with the state
+new MutationObserver(() => { if (run.state !== 'paused') $('pauseBtn').textContent = '⏸ Pause'; })
+  .observe($('overlay'), { attributes: true });
+
+updateLabels();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
